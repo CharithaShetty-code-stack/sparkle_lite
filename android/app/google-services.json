@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "88233601519",
+    "project_id": "sparkle-lite-app",
+    "storage_bucket": "sparkle-lite-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:88233601519:android:14f348b0892efcfab5ee1a",
+        "android_client_info": {
+          "package_name": "com.charitha.sparkle_lite"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkkh26dsXB75D9vU31Yy_Dxsq7myqJvNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

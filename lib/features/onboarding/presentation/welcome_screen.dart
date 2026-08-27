@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/responsive/responsive_layout.dart';
 import '../../../core/widgets/constrained_page.dart';
@@ -35,10 +37,13 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const _PrivacyMessage(),
             const SizedBox(height: 32),
-            FilledButton(onPressed: () {}, child: const Text('Get Started')),
+            FilledButton(
+              onPressed: () => context.go(AppRoutes.signup),
+              child: const Text('Get Started'),
+            ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: () {},
+              onPressed: () => context.go(AppRoutes.login),
               child: const Text('I already have an account'),
             ),
           ],
