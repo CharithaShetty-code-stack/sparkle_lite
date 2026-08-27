@@ -1,17 +1,29 @@
-# sparkle_lite
+# Sparkle Lite
 
-A new Flutter project.
+Sparkle Lite is a Flutter mobile and web foundation for a private, supportive
+women's and family health experience. This milestone provides the application
+shell and responsive welcome experience; health features and Firebase-backed
+functionality are intentionally not implemented yet.
 
-## Getting Started
+## Architecture
 
-This project is a starting point for a Flutter application.
+The project uses a feature-first structure:
 
-A few resources to get you started if this is your first Flutter project:
+- `app/` owns application and routing configuration.
+- `core/` contains shared design tokens, theme, responsive utilities, and
+  reusable widgets.
+- `features/` contains product areas; the current welcome experience lives in
+  the onboarding feature.
+- `services/` is reserved for future external integrations as they become
+  necessary.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter and Dart
+- Riverpod for state and dependency management
+- GoRouter for centralized navigation
+- Firebase packages for future authentication, database, and storage work
+- Flutter Test and Mocktail for testing
+
+Firebase is not initialized in this milestone, so the app remains runnable
+without platform Firebase configuration.
