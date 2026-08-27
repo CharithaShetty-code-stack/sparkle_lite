@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:sparkle_lite/features/auth/data/auth_repository.dart';
 import 'package:sparkle_lite/features/auth/presentation/login_screen.dart';
 import 'package:sparkle_lite/features/auth/presentation/signup_screen.dart';
 import 'package:sparkle_lite/features/onboarding/presentation/welcome_screen.dart';
 import 'package:sparkle_lite/features/profile/presentation/profile_setup_screen.dart';
 
 void main() {
+  test('maps Firebase configuration errors to an actionable message', () {
+    final error = FirebaseAuthException(code: 'configuration-not-found');
+
+    expect(
+      friendlyAuthError(error),
+      'Email and password sign-in is not enabled for this app yet.',
+    );
+  });
+
   testWidgets('welcome screen renders its primary content', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
     expect(find.text('Sparkle Lite'), findsOneWidget);

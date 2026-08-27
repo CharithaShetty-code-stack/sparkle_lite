@@ -56,6 +56,8 @@ String friendlyAuthError(Object error) {
     'user-not-found' ||
     'wrong-password' => 'The email or password is incorrect.',
     'weak-password' => 'Choose a stronger password with at least 6 characters.',
+    'configuration-not-found' || 'operation-not-allowed' =>
+      'Email and password sign-in is not enabled for this app yet.',
     'too-many-requests' => 'Too many attempts. Please wait and try again.',
     'network-request-failed' => 'Check your internet connection and try again.',
     _ => 'We could not complete that request. Please try again.',
