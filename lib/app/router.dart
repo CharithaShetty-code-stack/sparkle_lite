@@ -9,6 +9,8 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/profile/presentation/profile_setup_screen.dart';
 import '../features/profile/providers/profile_providers.dart';
+import '../features/symptom_tracker/presentation/screens/symptom_form_screen.dart';
+import '../features/symptom_tracker/presentation/screens/symptom_history_screen.dart';
 
 abstract final class AppRoutes {
   static const welcome = '/';
@@ -17,6 +19,10 @@ abstract final class AppRoutes {
   static const onboarding = '/onboarding';
   static const profileSetup = '/profile-setup';
   static const dashboard = '/dashboard';
+  static const symptoms = '/symptoms';
+  static const addSymptom = '/symptoms/add';
+
+  static String editSymptom(String logId) => '/symptoms/$logId/edit';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -39,7 +45,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final profile = profileState.value;
       if (profile?.profileCompleted == true) {
-        return location == AppRoutes.dashboard ? null : AppRoutes.dashboard;
+        final completedRoute =
+            location == AppRoutes.dashboard ||
+            location == AppRoutes.symptoms ||
+            location.startsWith('${AppRoutes.symptoms}/');
+        return completedRoute ? null : AppRoutes.dashboard;
       }
 
       final setupRoute =
@@ -65,6 +75,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         builder: (_, _) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.symptoms,
+        builder: (_, _) => const SymptomHistoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addSymptom,
+        builder: (_, _) => const AddSymptomScreen(),
+      ),
+      GoRoute(
+        path: '/symptoms/:logId/edit',
+        builder: (_, state) =>
+            EditSymptomScreen(logId: state.pathParameters['logId']!),
       ),
     ],
   );

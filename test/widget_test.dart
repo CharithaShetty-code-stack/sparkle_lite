@@ -7,6 +7,9 @@ import 'package:sparkle_lite/features/auth/presentation/login_screen.dart';
 import 'package:sparkle_lite/features/auth/presentation/signup_screen.dart';
 import 'package:sparkle_lite/features/onboarding/presentation/welcome_screen.dart';
 import 'package:sparkle_lite/features/profile/presentation/profile_setup_screen.dart';
+import 'package:sparkle_lite/features/symptom_tracker/presentation/screens/symptom_form_screen.dart';
+import 'package:sparkle_lite/features/symptom_tracker/presentation/screens/symptom_history_screen.dart';
+import 'package:sparkle_lite/features/symptom_tracker/providers/symptom_providers.dart';
 
 void main() {
   test('maps Firebase configuration errors to an actionable message', () {
@@ -69,5 +72,43 @@ void main() {
     await tester.tap(find.byKey(const Key('saveProfile')));
     await tester.pump();
     expect(find.text('Preferred name is required.'), findsOneWidget);
+  });
+
+  testWidgets('add symptom form renders', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: AddSymptomScreen())),
+    );
+
+    expect(find.text('New health log'), findsOneWidget);
+    expect(find.text('Period'), findsOneWidget);
+    expect(find.text('Pain'), findsOneWidget);
+    expect(find.text('Save health log'), findsOneWidget);
+  });
+
+  testWidgets('symptom form validates required selections', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: AddSymptomScreen())),
+    );
+    await tester.ensureVisible(find.byKey(const Key('saveSymptomLog')));
+    await tester.tap(find.byKey(const Key('saveSymptomLog')));
+    await tester.pump();
+
+    expect(find.text('Select a period status.'), findsOneWidget);
+    expect(find.text('Select a mood.'), findsOneWidget);
+  });
+
+  testWidgets('symptom history renders its no-log state', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          symptomLogsProvider.overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: const MaterialApp(home: SymptomHistoryScreen()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('No health logs yet.'), findsOneWidget);
+    expect(find.text('Log a symptom'), findsOneWidget);
   });
 }

@@ -6,12 +6,12 @@ import '../../../core/widgets/constrained_page.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../profile/data/health_profile.dart';
 import '../../profile/providers/profile_providers.dart';
+import '../../symptom_tracker/presentation/widgets/dashboard_symptom_section.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   static const _features = [
-    (Icons.add_chart_outlined, 'Log symptom'),
     (Icons.upload_file_outlined, 'Upload report'),
     (Icons.timeline_outlined, 'Health timeline'),
     (Icons.medical_information_outlined, 'Prepare doctor visit'),
@@ -70,6 +70,8 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 28),
+              const DashboardSymptomSection(),
               const SizedBox(height: 28),
               Text(
                 'Coming next',
