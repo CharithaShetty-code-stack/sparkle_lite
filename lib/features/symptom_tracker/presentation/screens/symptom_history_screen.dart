@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../core/responsive/responsive_layout.dart';
 import '../../../../core/widgets/constrained_page.dart';
+import '../../../../core/widgets/sparkle_ui.dart';
 import '../../providers/symptom_providers.dart';
 import '../widgets/symptom_log_card.dart';
 
@@ -20,13 +21,18 @@ class SymptomHistoryScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Log a symptom',
-            onPressed: () => context.go(AppRoutes.addSymptom),
+            onPressed: () => context.push(AppRoutes.addSymptom),
             icon: const Icon(Icons.add),
           ),
         ],
       ),
       body: logs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: SparkleLoadingState(),
+          ),
+        ),
         error: (_, _) =>
             _HistoryError(onRetry: () => ref.invalidate(symptomLogsProvider)),
         data: (logs) {
@@ -49,7 +55,7 @@ class SymptomHistoryScreen extends ConsumerWidget {
                         child: SymptomLogCard(
                           log: log,
                           onTap: () =>
-                              context.go(AppRoutes.editSymptom(log.id)),
+                              context.push(AppRoutes.editSymptom(log.id)),
                         ),
                       ),
                   ],
@@ -61,7 +67,7 @@ class SymptomHistoryScreen extends ConsumerWidget {
       ),
       floatingActionButton: logs.value?.isNotEmpty == true
           ? FloatingActionButton.extended(
-              onPressed: () => context.go(AppRoutes.addSymptom),
+              onPressed: () => context.push(AppRoutes.addSymptom),
               icon: const Icon(Icons.add),
               label: const Text('Log symptom'),
             )
@@ -100,7 +106,7 @@ class _EmptyHistory extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () => context.go(AppRoutes.addSymptom),
+                onPressed: () => context.push(AppRoutes.addSymptom),
                 child: const Text('Log a symptom'),
               ),
             ],

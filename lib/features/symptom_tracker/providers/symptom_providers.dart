@@ -1,13 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/providers/auth_providers.dart';
 import '../data/models/symptom_log.dart';
-import '../data/repositories/firestore_symptom_repository.dart';
+import '../data/repositories/local_symptom_repository.dart';
 import '../data/repositories/symptom_repository.dart';
 
 final symptomRepositoryProvider = Provider<SymptomRepository>((ref) {
-  return FirestoreSymptomRepository(FirebaseFirestore.instance);
+  return LocalSymptomRepository(ref.watch(localStoreProvider));
 });
 
 final symptomLogsProvider = StreamProvider<List<SymptomLog>>((ref) {

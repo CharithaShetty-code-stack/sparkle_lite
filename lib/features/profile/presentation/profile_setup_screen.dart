@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../core/widgets/constrained_page.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../data/health_profile.dart';
@@ -44,6 +46,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     if (!_formKey.currentState!.validate()) return;
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
+    final wasCompleted =
+        ref.read(currentProfileProvider).value?.profileCompleted == true;
     setState(() {
       _saving = true;
       _error = null;
@@ -64,6 +68,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     try {
       await ref.read(profileRepositoryProvider).saveCompletedProfile(profile);
       ref.invalidate(currentProfileProvider);
+      if (mounted) {
+        context.go(wasCompleted ? AppRoutes.profile : AppRoutes.dashboard);
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -85,6 +92,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (Navigator.canPop(context)) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: BackButton(onPressed: context.pop),
+                ),
+                const SizedBox(height: 8),
+              ],
               Text(
                 'Set up your health profile',
                 style: Theme.of(context).textTheme.headlineMedium,

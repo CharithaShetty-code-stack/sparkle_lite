@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/widgets/constrained_page.dart';
+import '../../../../core/widgets/sparkle_ui.dart';
 import '../../../auth/providers/auth_providers.dart';
 import '../../data/models/symptom_log.dart';
 import '../../data/models/symptom_validation.dart';
@@ -30,14 +31,22 @@ class EditSymptomScreen extends ConsumerWidget {
           loading: () =>
               const Scaffold(body: Center(child: CircularProgressIndicator())),
           error: (_, _) => Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(
+              leading: const SparkleBackButton(
+                fallbackRoute: AppRoutes.symptoms,
+              ),
+            ),
             body: const Center(
               child: Text("We couldn't load this health log."),
             ),
           ),
           data: (log) => log == null
               ? Scaffold(
-                  appBar: AppBar(),
+                  appBar: AppBar(
+                    leading: const SparkleBackButton(
+                      fallbackRoute: AppRoutes.symptoms,
+                    ),
+                  ),
                   body: const Center(
                     child: Text('This health log is no longer available.'),
                   ),
@@ -185,6 +194,7 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
     final busy = _saving || _deleting;
     return Scaffold(
       appBar: AppBar(
+        leading: const SparkleBackButton(fallbackRoute: AppRoutes.symptoms),
         title: Text(editing ? 'Edit health log' : 'New health log'),
       ),
       body: ConstrainedPage(
@@ -263,9 +273,32 @@ class _SymptomFormScreenState extends ConsumerState<SymptomFormScreen> {
                 title: 'Pain',
                 child: Column(
                   children: [
-                    Text(
-                      '$_painLevel / 10',
-                      style: Theme.of(context).textTheme.titleLarge,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$_painLevel / 10',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
+                      ),
+                    ),
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('No pain', style: TextStyle(fontSize: 12)),
+                        Text('Severe', style: TextStyle(fontSize: 12)),
+                      ],
                     ),
                     Semantics(
                       label: 'Pain level',
@@ -378,17 +411,14 @@ class _FormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 14),
-              child,
-            ],
-          ),
+      child: SparkleCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 14),
+            child,
+          ],
         ),
       ),
     );

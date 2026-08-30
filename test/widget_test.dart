@@ -5,6 +5,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sparkle_lite/features/auth/data/auth_repository.dart';
 import 'package:sparkle_lite/features/auth/presentation/login_screen.dart';
 import 'package:sparkle_lite/features/auth/presentation/signup_screen.dart';
+import 'package:sparkle_lite/features/health_records/data/models/health_record.dart';
+import 'package:sparkle_lite/features/health_records/presentation/screens/health_records_screen.dart';
+import 'package:sparkle_lite/features/health_records/presentation/screens/upload_health_record_screen.dart';
+import 'package:sparkle_lite/features/health_records/providers/health_record_providers.dart';
 import 'package:sparkle_lite/features/onboarding/presentation/welcome_screen.dart';
 import 'package:sparkle_lite/features/profile/presentation/profile_setup_screen.dart';
 import 'package:sparkle_lite/features/symptom_tracker/presentation/screens/symptom_form_screen.dart';
@@ -111,4 +115,76 @@ void main() {
     expect(find.text('No health logs yet.'), findsOneWidget);
     expect(find.text('Log a symptom'), findsOneWidget);
   });
+
+  testWidgets('health records empty state renders', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          healthRecordsProvider.overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: const MaterialApp(home: HealthRecordsScreen()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('No health records yet.'), findsOneWidget);
+    expect(find.text('Upload a health record'), findsOneWidget);
+  });
+
+  testWidgets('upload form validates missing file title and type', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: UploadHealthRecordScreen())),
+    );
+    await tester.ensureVisible(find.byKey(const Key('uploadHealthRecord')));
+    await tester.tap(find.byKey(const Key('uploadHealthRecord')));
+    await tester.pump();
+
+    expect(find.text('Choose a health record file.'), findsOneWidget);
+    expect(find.text('Record title is required.'), findsOneWidget);
+    expect(find.text('Select a record type.'), findsOneWidget);
+  });
+
+  testWidgets('record type filter updates visible records', (tester) async {
+    final records = [
+      _testRecord('lab', 'Blood test', HealthRecordType.labReport),
+      _testRecord('rx', 'Prescription note', HealthRecordType.prescription),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          healthRecordsProvider.overrideWith((ref) => Stream.value(records)),
+        ],
+        child: const MaterialApp(home: HealthRecordsScreen()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Blood test'), findsOneWidget);
+    expect(find.text('Prescription note'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('recordFilter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Prescription').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Blood test'), findsNothing);
+    expect(find.text('Prescription note'), findsOneWidget);
+  });
+}
+
+HealthRecord _testRecord(String id, String title, HealthRecordType type) {
+  return HealthRecord(
+    id: id,
+    userId: 'user-1',
+    title: title,
+    recordType: type,
+    recordDate: DateTime(2026, 8, 24),
+    fileName: '$id.pdf',
+    fileUrl: 'https://example.invalid/$id',
+    storagePath: 'healthRecords/user-1/$id/$id.pdf',
+    mimeType: 'application/pdf',
+    fileSize: 1024,
+    uploadStatus: HealthRecordUploadStatus.uploaded,
+  );
 }

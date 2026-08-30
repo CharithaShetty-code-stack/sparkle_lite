@@ -56,7 +56,7 @@ class DashboardSymptomSection extends ConsumerWidget {
                         const Text('No symptom logs yet'),
                         const SizedBox(height: 12),
                         FilledButton.icon(
-                          onPressed: () => context.go(AppRoutes.addSymptom),
+                          onPressed: () => context.push(AppRoutes.addSymptom),
                           icon: const Icon(Icons.add),
                           label: const Text('Log symptom'),
                         ),
@@ -67,12 +67,12 @@ class DashboardSymptomSection extends ConsumerWidget {
               : SymptomLogCard(
                   title: 'Latest health log',
                   log: log,
-                  onTap: () => context.go(AppRoutes.editSymptom(log.id)),
+                  onTap: () => context.push(AppRoutes.editSymptom(log.id)),
                 ),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
-          onPressed: () => context.go(AppRoutes.addSymptom),
+          onPressed: () => context.push(AppRoutes.addSymptom),
           icon: const Icon(Icons.add),
           label: const Text('Log symptom'),
         ),

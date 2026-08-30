@@ -1,16 +1,17 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'app_user.dart';
+
 abstract interface class AuthRepository {
-  Stream<User?> authStateChanges();
-  Future<UserCredential> signUp({
-    required String email,
-    required String password,
-  });
-  Future<UserCredential> signIn({
-    required String email,
-    required String password,
-  });
+  Stream<AppUser?> authStateChanges();
+  Future<void> signUp({required String email, required String password});
+  Future<void> signIn({required String email, required String password});
   Future<void> signOut();
+}
+
+class LocalAuthException implements Exception {
+  const LocalAuthException(this.message);
+  final String message;
 }
 
 class FirebaseAuthRepository implements AuthRepository {
@@ -19,25 +20,23 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseAuth _auth;
 
   @override
-  Stream<User?> authStateChanges() => _auth.authStateChanges();
+  Stream<AppUser?> authStateChanges() => _auth.authStateChanges().map(
+    (user) =>
+        user == null ? null : AppUser(uid: user.uid, email: user.email ?? ''),
+  );
 
   @override
-  Future<UserCredential> signUp({
-    required String email,
-    required String password,
-  }) {
-    return _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+  Future<void> signUp({required String email, required String password}) {
+    return _auth
+        .createUserWithEmailAndPassword(email: email, password: password)
+        .then((_) {});
   }
 
   @override
-  Future<UserCredential> signIn({
-    required String email,
-    required String password,
-  }) {
-    return _auth.signInWithEmailAndPassword(email: email, password: password);
+  Future<void> signIn({required String email, required String password}) {
+    return _auth
+        .signInWithEmailAndPassword(email: email, password: password)
+        .then((_) {});
   }
 
   @override
@@ -45,6 +44,7 @@ class FirebaseAuthRepository implements AuthRepository {
 }
 
 String friendlyAuthError(Object error) {
+  if (error is LocalAuthException) return error.message;
   if (error is! FirebaseAuthException) {
     return 'Something went wrong. Please try again.';
   }
